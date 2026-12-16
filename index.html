@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кубик формул — квадратные уравнения</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background: radial-gradient(circle at 50% 30%, #fdf6ee 0%, #f3e3cf 60%, #e8d3b8 100%);
+    font-family:'Segoe UI', Arial, sans-serif;
+    overflow:hidden; user-select:none;
+  }
+  h1 { color:#8a5a2b; font-size:22px; letter-spacing:2px; margin-bottom:6px; text-align:center;}
+  .sub { color:#a9835a; font-size:14px; margin-bottom:24px; text-align:center;}
+  .scene { width:260px; height:260px; perspective:1100px; cursor:pointer; }
+  .cube {
+    width:100%; height:100%; position:relative;
+    transform-style:preserve-3d;
+    transition: transform 1.6s cubic-bezier(.2,.75,.25,1);
+  }
+  .face {
+    position:absolute; width:260px; height:260px;
+    border-radius:26px; padding:20px 18px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; backface-visibility:hidden;
+    box-shadow:0 10px 30px rgba(120,80,30,.25);
+  }
+  /* ------- стили граней ------- */
+  .f-title { font-weight:800; font-size:21px; letter-spacing:1px; margin-bottom:14px; }
+  .f-body  { flex:1; width:100%; border-radius:18px; display:flex; flex-direction:column;
+             align-items:center; justify-content:center; padding:12px; }
+
+  /* грань «Алгоритм» — персиковая */
+  .face.alg { background:linear-gradient(160deg,#f7c99b,#f3b87f); border:2px solid rgba(255,255,255,.55); }
+  .face.alg .f-title { color:#7c4a1e; }
+  .face.alg .f-body  { background:#fdf3e3; color:#7c4a1e; }
+  .face.alg ol { text-align:left; font-size:19px; line-height:1.8; padding-left:26px; font-weight:600;}
+
+  /* грани «Инструменты» — светлые карточки */
+  .face.tool { background:#f4f4f2; }
+  .f-body .formula { font-size:26px; font-weight:700; white-space:nowrap; }
+  .f-body .frac { display:inline-block; text-align:center; vertical-align:middle; }
+  .f-body .frac .top { display:block; border-bottom:2px solid currentColor; padding:0 6px; }
+  .f-body .frac .bot { display:block; padding:0 6px; }
+  .f-body .note { font-size:13px; margin-top:14px; line-height:1.5; opacity:.85; max-width:210px;}
+
+  .tool.t1 .f-title, .tool.t1 .formula { color:#1c1c1c; }
+  .tool.t2 .f-title, .tool.t2 .formula { color:#2b2f8f; }
+  .tool.t3 .f-title, .tool.t3 .formula { color:#5b21a8; }
+  .tool.t4 .f-title, .tool.t4 .formula { color:#123f66; }
+  .tool.t5 .f-title { color:#2c4a63; }
+  .tool.t5 .f-body  { color:#2c4a63; }
+  .tool.t5 .step { font-size:16px; line-height:1.7; font-style:italic; }
+
+  .controls { margin-top:34px; }
+  button.roll {
+    font-size:19px; font-weight:700; letter-spacing:1px;
+    padding:14px 42px; border:none; border-radius:40px;
+    background:linear-gradient(160deg,#f3b87f,#e89a4f); color:#5f3410;
+    box-shadow:0 6px 16px rgba(150,90,20,.35); cursor:pointer;
+    transition:transform .15s;
+  }
+  button.roll:active { transform:scale(.95); }
+  .result { margin-top:18px; min-height:26px; font-size:17px; color:#8a5a2b; font-weight:600;}
+</style>
+</head>
+<body>
+<h1>КУБИК ФОРМУЛ</h1>
+<div class="sub">Квадратные уравнения · нажмите на кубик или кнопку</div>
+
+<div class="scene" id="scene">
+  <div class="cube" id="cube">
+
+    <!-- 1. АЛГОРИТМ + ПРОВЕРКА (front) -->
+    <div class="face alg" style="transform: rotateY(0deg) translateZ(130px);">
+      <div class="f-title">АЛГОРИТМ + ПРОВЕРКА</div>
+      <div class="f-body">
+        <ol>
+          <li>коэффициенты;</li>
+          <li>дискриминант;</li>
+          <li>корни;</li>
+          <li>проверка.</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- 2. ИНСТРУМЕНТ 1 — дискриминант (back) -->
+    <div class="face tool t1" style="transform: rotateY(180deg) translateZ(130px);">
+      <div class="f-title">ИНСТРУМЕНТ 1</div>
+      <div class="f-body">
+        <div class="formula">D = b&#178; &minus; 4ac</div>
+        <div class="note">D &gt; 0 — два корня<br>D = 0 — один корень<br>D &lt; 0 — корней нет</div>
+      </div>
+    </div>
+
+    <!-- 3. ИНСТРУМЕНТ 2 — корни через D (right) -->
+    <div class="face tool t2" style="transform: rotateY(90deg) translateZ(130px);">
+      <div class="f-title">ИНСТРУМЕНТ 2</div>
+      <div class="f-body">
+        <div class="formula">x<sub>1,2</sub> =
+          <span class="frac"><span class="top">&minus;b &plusmn; &radic;D</span><span class="bot">2a</span></span>
+        </div>
+        <div class="note">формула корней квадратного уравнения ax&#178; + bx + c = 0</div>
+      </div>
+    </div>
+
+    <!-- 4. ИНСТРУМЕНТ 3 — теорема Виета (left) -->
+    <div class="face tool t3" style="transform: rotateY(-90deg) translateZ(130px);">
+      <div class="f-title">ИНСТРУМЕНТ 3</div>
+      <div class="f-body">
+        <div class="formula" style="font-size:22px;">x&#8321; + x&#8322; = &minus;<span class="frac"><span class="top">b</span><span class="bot">a</span></span>&nbsp;&nbsp; x&#8321; &middot; x&#8322; = <span class="frac"><span class="top">c</span><span class="bot">a</span></span></div>
+        <div class="note">теорема Виета — для приведённого уравнения и быстрой проверки</div>
+      </div>
+    </div>
+
+    <!-- 5. ИНСТРУМЕНТ 4 — общая формула (top) -->
+    <div class="face tool t4" style="transform: rotateX(90deg) translateZ(130px);">
+      <div class="f-title">ИНСТРУМЕНТ 4</div>
+      <div class="f-body">
+        <div class="formula" style="font-size:23px;">x =
+          <span class="frac"><span class="top">&minus;b &plusmn; &radic;(b&#178; &minus; 4ac)</span><span class="bot">2a</span></span>
+        </div>
+        <div class="note">общая формула — сразу со всем дискриминантом</div>
+      </div>
+    </div>
+
+    <!-- 6. ИНСТРУМЕНТ 5 — проверка (bottom) -->
+    <div class="face tool t5" style="transform: rotateX(-90deg) translateZ(130px);">
+      <div class="f-title">ИНСТРУМЕНТ 5</div>
+      <div class="f-body">
+        <div class="step">Подставь найденный корень в исходное уравнение.</div>
+        <div class="step">Левая часть должна стать равной правой — тогда корень верный.</div>
+        <div class="step">Можно проверить и по Виету: сумма и произведение корней.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="controls">
+  <button class="roll" id="rollBtn">БРОСИТЬ КУБИК</button>
+</div>
+<div class="result" id="result"></div>
+
+<script>
+  // orientation needed to bring each face to front
+  var faces = {
+    alg: {rx: 0,   ry: 0,    name: 'АЛГОРИТМ + ПРОВЕРКА'},
+    t1:  {rx: 0,   ry: 180,  name: 'ИНСТРУМЕНТ 1 — дискриминант'},
+    t2:  {rx: 0,   ry: -90,  name: 'ИНСТРУМЕНТ 2 — формула корней'},
+    t3:  {rx: 0,   ry: 90,   name: 'ИНСТРУМЕНТ 3 — теорема Виета'},
+    t4:  {rx: -90, ry: 0,    name: 'ИНСТРУМЕНТ 4 — общая формула'},
+    t5:  {rx: 90,  ry: 0,    name: 'ИНСТРУМЕНТ 5 — проверка корней'}
+  };
+  var cube = document.getElementById('cube');
+  var result = document.getElementById('result');
+  var rx = 0, ry = 0, rolling = false;
+
+  function mod360(a){ return ((a % 360) + 360) % 360; }
+
+  function roll(){
+    if (rolling) return;
+    rolling = true;
+    result.textContent = '';
+    var keys = Object.keys(faces);
+    var pick = keys[Math.floor(Math.random()*keys.length)];
+    var f = faces[pick];
+
+    // shortest way to target orientation + a couple of full spins
+    var dRx = mod360(f.rx - rx);
+    var dRy = mod360(f.ry - ry);
+    var spinsX = 360 * (1 + Math.floor(Math.random()*2));
+    var spinsY = 360 * (2 + Math.floor(Math.random()*3));
+    rx = rx + dRx + spinsX;
+    ry = ry + dRy + spinsY;
+    cube.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+
+    setTimeout(function(){
+      result.textContent = 'Выпало: ' + f.name;
+      rolling = false;
+    }, 1700);
+  }
+
+  document.getElementById('rollBtn').addEventListener('click', roll);
+  document.getElementById('scene').addEventListener('click', roll);
+</script>
+</body>
+</html>
